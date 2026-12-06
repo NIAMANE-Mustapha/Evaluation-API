@@ -105,3 +105,16 @@ Le fichier d'export de la collection Postman est disponible à la racine du dép
 3. **3. Barman - Boissons, Médias & Commandes en cours** : Upload d'image, CRUD boissons, filtrage `?status=en cours de préparation`, prise en charge et statut `prête`.
 4. **4. Serveur - Gestion des commandes & paiements** : Création avec serveur auto-assigné, mise à jour des boissons si non payée, encaissement (`status: payée`).
 5. **5. Filtre par période** : Filtrage des commandes avec `createdAt[after]` et `createdAt[before]`.
+
+---
+
+## Tests
+
+Exécuter les tests fonctionnels avec PHPUnit :
+
+```bash
+php bin/console doctrine:database:create --env=test --if-not-exists
+php bin/console doctrine:migrations:migrate --env=test --no-interaction
+php bin/phpunit
+```
+

@@ -12,10 +12,12 @@ use ApiPlatform\Metadata\Put;
 use App\Repository\BoissonRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: BoissonRepository::class)]
+#[UniqueEntity(fields: ['photo'], message: 'Ce média est déjà associé à une autre boisson.', ignoreNull: true)]
 #[ApiResource(
     operations: [
         new GetCollection(),

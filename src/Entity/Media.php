@@ -8,10 +8,10 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use App\Controller\CreateMediaAction;
 use App\Repository\MediaRepository;
+use App\State\CreateMediaProcessor;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: MediaRepository::class)]
 #[ApiResource(
@@ -19,7 +19,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
         new GetCollection(),
         new Get(),
         new Post(
-            controller: CreateMediaAction::class,
+            inputFormats: ['multipart' => ['multipart/form-data']],
             openapi: new Model\Operation(
                 summary: 'Upload a media file (image)',
                 requestBody: new Model\RequestBody(
@@ -40,7 +40,9 @@ use Symfony\Component\Serializer\Annotation\Groups;
                 )
             ),
             security: "is_granted('ROLE_BARMAN')",
-            deserialize: false
+            read: false,
+            deserialize: false,
+            processor: CreateMediaProcessor::class
         ),
         new Delete(security: "is_granted('ROLE_BARMAN')"),
     ],

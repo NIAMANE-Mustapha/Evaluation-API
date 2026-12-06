@@ -25,6 +25,26 @@
 			"key": "token_serveur",
 			"value": "",
 			"type": "string"
+		},
+		{
+			"key": "created_user_id",
+			"value": "4",
+			"type": "string"
+		},
+		{
+			"key": "created_media_iri",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "created_boisson_id",
+			"value": "6",
+			"type": "string"
+		},
+		{
+			"key": "created_commande_id",
+			"value": "1",
+			"type": "string"
 		}
 	],
 	"item": [
@@ -170,6 +190,20 @@
 				},
 				{
 					"name": "Créer un nouveau serveur (Patron)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response.id) {",
+									"    pm.collectionVariables.set('created_user_id', response.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -251,9 +285,9 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/api/users/2",
+							"raw": "{{baseUrl}}/api/users/{{created_user_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "2"]
+							"path": ["api", "users", "{{created_user_id}}"]
 						}
 					}
 				},
@@ -279,12 +313,12 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"username\": \"barman-chef\"\n}"
+							"raw": "{\n    \"username\": \"karim-serveur-modifie\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/users/2",
+							"raw": "{{baseUrl}}/api/users/{{created_user_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "2"]
+							"path": ["api", "users", "{{created_user_id}}"]
 						}
 					}
 				},
@@ -303,9 +337,9 @@
 						},
 						"method": "DELETE",
 						"url": {
-							"raw": "{{baseUrl}}/api/users/4",
+							"raw": "{{baseUrl}}/api/users/{{created_user_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "users", "4"]
+							"path": ["api", "users", "{{created_user_id}}"]
 						}
 					}
 				}
@@ -316,6 +350,20 @@
 			"item": [
 				{
 					"name": "Upload Media photo (Barman)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response.id) {",
+									"    pm.collectionVariables.set('created_media_iri', '/api/media/' + response.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -348,6 +396,20 @@
 				},
 				{
 					"name": "Créer une nouvelle boisson (Barman)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response.id) {",
+									"    pm.collectionVariables.set('created_boisson_id', response.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -368,7 +430,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"nom\": \"Gin Tonic\",\n    \"prix\": \"7.50\",\n    \"photo\": \"/api/media/1\"\n}"
+							"raw": "{\n    \"nom\": \"Gin Tonic\",\n    \"prix\": \"7.50\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/boissons",
@@ -436,9 +498,9 @@
 							"raw": "{\n    \"prix\": \"8.00\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/boissons/1",
+							"raw": "{{baseUrl}}/api/boissons/{{created_boisson_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "boissons", "1"]
+							"path": ["api", "boissons", "{{created_boisson_id}}"]
 						}
 					}
 				},
@@ -457,9 +519,9 @@
 						},
 						"method": "DELETE",
 						"url": {
-							"raw": "{{baseUrl}}/api/boissons/1",
+							"raw": "{{baseUrl}}/api/boissons/{{created_boisson_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "boissons", "1"]
+							"path": ["api", "boissons", "{{created_boisson_id}}"]
 						}
 					}
 				},
@@ -521,9 +583,9 @@
 							"raw": "{\n    \"barman\": \"/api/users/2\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/commandes/1",
+							"raw": "{{baseUrl}}/api/commandes/{{created_commande_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "commandes", "1"]
+							"path": ["api", "commandes", "{{created_commande_id}}"]
 						}
 					}
 				},
@@ -552,9 +614,9 @@
 							"raw": "{\n    \"status\": \"prête\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/commandes/1",
+							"raw": "{{baseUrl}}/api/commandes/{{created_commande_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "commandes", "1"]
+							"path": ["api", "commandes", "{{created_commande_id}}"]
 						}
 					}
 				}
@@ -565,6 +627,20 @@
 			"item": [
 				{
 					"name": "Enregistrer une nouvelle commande (Serveur)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const response = pm.response.json();",
+									"if (response.id) {",
+									"    pm.collectionVariables.set('created_commande_id', response.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"auth": {
 							"type": "bearer",
@@ -615,9 +691,9 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/api/commandes/1",
+							"raw": "{{baseUrl}}/api/commandes/{{created_commande_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "commandes", "1"]
+							"path": ["api", "commandes", "{{created_commande_id}}"]
 						}
 					}
 				},
@@ -646,9 +722,9 @@
 							"raw": "{\n    \"boissons\": [\n        \"/api/boissons/1\",\n        \"/api/boissons/3\"\n    ]\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/commandes/1",
+							"raw": "{{baseUrl}}/api/commandes/{{created_commande_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "commandes", "1"]
+							"path": ["api", "commandes", "{{created_commande_id}}"]
 						}
 					}
 				},
@@ -677,9 +753,9 @@
 							"raw": "{\n    \"status\": \"payée\"\n}"
 						},
 						"url": {
-							"raw": "{{baseUrl}}/api/commandes/1",
+							"raw": "{{baseUrl}}/api/commandes/{{created_commande_id}}",
 							"host": ["{{baseUrl}}"],
-							"path": ["api", "commandes", "1"]
+							"path": ["api", "commandes", "{{created_commande_id}}"]
 						}
 					}
 				}

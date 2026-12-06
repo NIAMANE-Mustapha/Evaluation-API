@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -24,9 +24,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new GetCollection(security: "is_granted('ROLE_PATRON')"),
-        new Get(security: "is_granted('ROLE_PATRON') or object == user"),
+        new Get(security: "is_granted('ROLE_PATRON')"),
         new Post(
             security: "is_granted('ROLE_PATRON')",
+            validationContext: ['groups' => ['Default', 'user:create']],
             processor: UserPasswordHasherProcessor::class
         ),
         new Put(
@@ -59,6 +60,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var list<string> The user roles
      */
     #[ORM\Column]
+    #[Assert\Count(min: 1, minMessage: 'Au moins un rôle est obligatoire.')]
+    #[Assert\All([
+        new Assert\Choice(
+            choices: ['ROLE_PATRON', 'ROLE_BARMAN', 'ROLE_SERVEUR'],
+            message: 'Rôle invalide.'
+        ),
+    ])]
     #[Groups(['user:read', 'user:write'])]
     private array $roles = [];
 

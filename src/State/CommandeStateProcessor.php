@@ -5,6 +5,7 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\State\ProcessorInterface;
+use App\Entity\Boisson;
 use App\Entity\Commande;
 use App\Entity\User;
 use App\Enum\StatutCommande;
@@ -49,33 +50,44 @@ final readonly class CommandeStateProcessor implements ProcessorInterface
                     $isBarman = $this->security->isGranted('ROLE_BARMAN');
                     $isPatron = $this->security->isGranted('ROLE_PATRON');
 
+                    $previousBoissonIds = $previousData->getBoissons()->map(static fn (Boisson $b): ?int => $b->getId())->getValues();
+                    $currentBoissonIds = $data->getBoissons()->map(static fn (Boisson $b): ?int => $b->getId())->getValues();
+                    sort($previousBoissonIds);
+                    sort($currentBoissonIds);
+
+                    $boissonsChanged = $previousBoissonIds !== $currentBoissonIds;
+                    $tableChanged = $data->getNumeroTable() !== $previousData->getNumeroTable();
+                    $statusChanged = $data->getStatus() !== $previousData->getStatus();
+                    $barmanChanged = $data->getBarman()?->getId() !== $previousData->getBarman()?->getId();
+
                     // Vérifications pour un Barman
-                    if ($isBarman && !$isPatron) {
-                        // Le barman ne peut pas modifier les boissons d'une commande (réservé au serveur)
-                        if ($data->getBoissons()->getValues() !== $previousData->getBoissons()->getValues() && !$isServeur) {
+                    if ($isBarman && !$isPatron && !$isServeur) {
+                        if ($boissonsChanged) {
                             throw new AccessDeniedHttpException('Seul un serveur peut modifier les boissons d\'une commande.');
                         }
 
-                        // Le barman ne peut pas enregistrer le paiement (réservé au serveur)
-                        if ($data->getStatus() === StatutCommande::PAYEE && !$isServeur) {
-                            throw new AccessDeniedHttpException('Seul un serveur peut enregistrer le paiement d\'une commande.');
+                        if ($tableChanged) {
+                            throw new AccessDeniedHttpException('Seul un serveur peut modifier le numéro de table.');
                         }
 
-                        // Le barman peut s'attribuer la commande
-                        if ($data->getBarman() !== null && $currentUser instanceof User) {
-                            $data->setBarman($currentUser);
+                        if ($statusChanged && $data->getStatus() !== StatutCommande::PRETE) {
+                            throw new AccessDeniedHttpException('Un barman peut uniquement passer une commande au statut prête.');
+                        }
+
+                        if ($barmanChanged) {
+                            if (!$currentUser instanceof User || $data->getBarman()?->getId() !== $currentUser->getId()) {
+                                throw new AccessDeniedHttpException('Un barman ne peut s\'attribuer une commande qu\'à lui-même.');
+                            }
                         }
                     }
 
                     // Vérifications pour un Serveur
                     if ($isServeur && !$isPatron && !$isBarman) {
-                        // Le serveur ne peut pas passer une commande au statut prête (réservé au barman)
-                        if ($data->getStatus() === StatutCommande::PRETE) {
-                            throw new AccessDeniedHttpException('Seul un barman peut marquer une commande comme prête.');
+                        if ($statusChanged && $data->getStatus() !== StatutCommande::PAYEE) {
+                            throw new AccessDeniedHttpException('Un serveur peut uniquement enregistrer le paiement d\'une commande.');
                         }
 
-                        // Le serveur ne peut pas modifier l'attribution du barman
-                        if ($data->getBarman() !== $previousData->getBarman()) {
+                        if ($barmanChanged) {
                             throw new AccessDeniedHttpException('Seul un barman peut s\'attribuer une commande.');
                         }
                     }
